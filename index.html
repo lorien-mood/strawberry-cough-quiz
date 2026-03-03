@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Should You Try Strawberry Cough? | Mood</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+      background: transparent; overflow-x: hidden;
+    }
+    * { box-sizing: border-box; }
+
+    .quiz-wrapper {
+      width: 100%; max-width: 520px;
+      margin: 0 auto; padding: 24px 16px;
+    }
+    .quiz-card {
+      background: #FFFFFF; border-radius: 20px;
+      border: 1px solid #E8E8E8; overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+    .progress-track {
+      height: 3px; background: #F0F0F0; display: none;
+    }
+    .progress-track.active { display: block; }
+    .progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #2D4A3E, #4A7A68);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 3px;
+    }
+    .quiz-content {
+      padding: 36px 32px;
+      transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .quiz-content.fade-out { opacity: 0; transform: translateY(12px); }
+    .quiz-content.fade-in { opacity: 1; transform: translateY(0); }
+
+    .intro { text-align: center; }
+    .intro-icon { font-size: 44px; margin-bottom: 16px; }
+    .intro h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px; font-weight: 800; color: #1A1A1A;
+      margin: 0 0 10px; line-height: 1.25;
+    }
+    .intro p {
+      color: #777; font-size: 14px; line-height: 1.6;
+      margin: 0 auto 28px; max-width: 360px;
+    }
+    .btn-start {
+      background: #2D4A3E; color: #FFF;
+      border: none; border-radius: 12px; padding: 14px 44px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      font-family: inherit; transition: all 0.2s ease;
+    }
+    .btn-start:hover { background: #3B5E4F; transform: scale(1.03); }
+
+    .question-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .question-step { color: #999; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; }
+    .question-icon { font-size: 22px; }
+    .question-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 700; color: #1A1A1A;
+      margin: 0 0 22px; line-height: 1.3;
+    }
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .option-btn {
+      display: flex; align-items: center; gap: 12px;
+      background: #FAFAFA; border: 1px solid #E8E8E8;
+      border-radius: 12px; padding: 14px 18px; color: #333;
+      font-size: 14px; font-weight: 500; cursor: pointer;
+      font-family: inherit; text-align: left; transition: all 0.2s ease; width: 100%;
+    }
+    .option-btn:hover { background: #F0F7F4; border-color: #B8D4C8; }
+    .option-btn.selected { background: #EBF5F0; border-color: #2D4A3E; transform: scale(0.98); }
+    .option-emoji { font-size: 20px; flex-shrink: 0; }
+
+    .result-header { text-align: center; margin-bottom: 22px; }
+    .result-badge {
+      display: inline-block; background: #EBF5F0; color: #2D4A3E;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; padding: 5px 14px; border-radius: 100px; margin-bottom: 14px;
+    }
+    .result-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 800; color: #1A1A1A; margin: 0 0 4px; line-height: 1.25;
+    }
+    .result-format { color: #888; font-size: 13px; margin: 0 0 12px; }
+    .detail-tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+    .detail-tag {
+      display: inline-block; background: #F4F4F4;
+      border: 1px solid #E0E0E0; border-radius: 100px;
+      padding: 4px 12px; font-size: 12px; font-weight: 500; color: #555;
+    }
+    .result-card { border-radius: 16px; padding: 22px; margin-bottom: 12px; }
+    .result-tagline {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px; font-weight: 700; color: #FFF; margin: 0 0 10px; line-height: 1.3;
+    }
+    .result-why { color: rgba(255,255,255,0.9); font-size: 13px; line-height: 1.65; margin: 0; }
+
+    .dosing-tip {
+      background: #FAFAFA; border-radius: 12px; padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+    .dosing-tip-header {
+      font-size: 12px; font-weight: 600; color: #2D4A3E;
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;
+    }
+    .dosing-tip p { font-size: 13px; color: #555; line-height: 1.6; margin: 0; }
+
+    .result-actions { display: flex; gap: 10px; }
+    .btn-shop {
+      flex: 1; display: block; text-align: center; background: #2D4A3E; color: #FFF;
+      border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700;
+      text-decoration: none; font-family: inherit; transition: all 0.2s ease;
+    }
+    .btn-shop:hover { background: #3B5E4F; transform: scale(1.03); }
+    .btn-retake {
+      background: #FAFAFA; border: 1px solid #E0E0E0;
+      color: #777; border-radius: 12px; padding: 14px 22px;
+      font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.2s ease;
+    }
+    .btn-retake:hover { color: #333; border-color: #CCC; }
+    .footer-note { text-align: center; color: #BBB; font-size: 11px; margin-top: 16px; line-height: 1.5; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="quiz-wrapper">
+  <div class="quiz-card">
+    <div class="progress-track" id="progressTrack">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="quiz-content fade-in" id="quizContent">
+      <div id="introScreen" class="intro">
+        <div class="intro-icon">🍓</div>
+        <h1>How Should You Try Strawberry Cough?</h1>
+        <p>Answer 4 quick questions and we'll recommend the best format, dose, and pacing for your experience.</p>
+        <button class="btn-start" id="btnStart">Get My Recommendation</button>
+      </div>
+      <div id="questionScreen" class="hidden"></div>
+      <div id="resultScreen" class="hidden"></div>
+    </div>
+  </div>
+  <p class="footer-note">Effects vary by individual. Start low and go slow. Not medical advice.</p>
+</div>
+
+<script>
+  var QUESTIONS = [
+    { id: "experience", question: "What's your experience level with cannabis?", icon: "🌱", options: [
+      { label: "Brand new — never tried or only once", value: "beginner", icon: "🌱" },
+      { label: "Occasional — a few times a month", value: "occasional", icon: "🌿" },
+      { label: "Regular — weekly or more", value: "regular", icon: "🌳" }
+    ]},
+    { id: "goal", question: "What are you hoping to get from the experience?", icon: "🎯", options: [
+      { label: "Creative focus — writing, art, music", value: "creative", icon: "🎨" },
+      { label: "Social energy — hanging out, conversations", value: "social", icon: "💬" },
+      { label: "Active daytime use — errands, workouts, tasks", value: "active", icon: "🏃" },
+      { label: "Gentle relaxation — unwind without couch-lock", value: "relax", icon: "☁️" }
+    ]},
+    { id: "onset", question: "How important is controlling the timing?", icon: "⏱️", options: [
+      { label: "Very — I want to adjust as I go", value: "control", icon: "🎚️" },
+      { label: "Moderate — quick onset is nice but not critical", value: "moderate", icon: "⏳" },
+      { label: "Not important — I'm happy to wait for it", value: "patient", icon: "🧘" }
+    ]},
+    { id: "cough", question: "How sensitive is your throat to smoke or vapor?", icon: "💨", options: [
+      { label: "Very — I cough easily and prefer smooth hits", value: "sensitive", icon: "🫁" },
+      { label: "Average — I can handle some harshness", value: "average", icon: "👌" },
+      { label: "Tough — nothing phases me", value: "tough", icon: "💪" }
+    ]}
+  ];
+
+  var RESULTS = {
+    vape: {
+      name: "THCa Strawberry Cough Disposable Vape",
+      format: "Vape · Fast onset · Puff-by-puff control",
+      tags: ["Limonene", "Pinene", "Fast Acting"],
+      tagline: "Precise, smooth, and built for Strawberry Cough's creeper timing",
+      why: "The vape format is ideal for Strawberry Cough because its \"creeper\" effects build gradually. Puff-by-puff control lets you find your sweet spot without overshooting. The vapor is noticeably smoother than flower, reducing the cough factor while preserving the full terpene profile.",
+      dose: "Start with 1–2 small puffs. Wait 10–15 minutes before taking more. Strawberry Cough builds gradually, so patience is key to a clean, focused experience.",
+      url: "https://mood.com/product/thca-strawberry-cough-disposable-vape",
+      gradient: "linear-gradient(135deg, #2D4A3E 0%, #4A7A68 100%)"
+    },
+    vapeCareful: {
+      name: "THCa Strawberry Cough Disposable Vape",
+      format: "Vape · Beginner-friendly · Gentle pacing",
+      tags: ["Low & Slow", "Smooth Vapor", "Clear-headed"],
+      tagline: "The gentlest way to experience Strawberry Cough",
+      why: "As a newcomer, the vape gives you the most control. One small puff delivers a mild, manageable dose. The effects come on within minutes so you know exactly where you stand — no surprises. Much smoother on the throat than smoking flower.",
+      dose: "Take a single short puff (2–3 seconds). Wait a full 15 minutes. Strawberry Cough is a \"creeper\" — if you take more too soon, the first dose stacks on top and may feel too intense.",
+      url: "https://mood.com/product/thca-strawberry-cough-disposable-vape",
+      gradient: "linear-gradient(135deg, #2D4A3E 0%, #3B5E4F 100%)"
+    },
+    flower: {
+      name: "Strawberry Cough THCa Flower",
+      format: "Flower · Full spectrum · Rich terpene experience",
+      tags: ["Myrcene", "Pinene", "Caryophyllene"],
+      tagline: "The full Strawberry Cough experience — flavor, aroma, and all",
+      why: "Flower delivers the complete terpene entourage that makes Strawberry Cough special. You'll get the signature strawberry flavor, the chest expansion that gave it its name, and a richer sensory experience than any other format. The fast onset still gives you good control over your session.",
+      dose: "Pack a small bowl or take 2–3 pulls from a joint. Wait 10 minutes between rounds. Keep water nearby — the terpene profile creates that signature throat expansion even with well-cured flower.",
+      url: "https://mood.com/shop/product-category/flower",
+      gradient: "linear-gradient(135deg, #8B4557 0%, #A65B6E 100%)"
+    },
+    edible: {
+      name: "Morning Delta-9 THC Gummies",
+      format: "Edible · Sustained energy · No smoke",
+      tags: ["Long-lasting", "No Cough", "Daytime Formula"],
+      tagline: "Strawberry Cough's daytime energy — in gummy form",
+      why: "If you want sustained focus without any smoke or vapor, Morning Gummies deliver a similar daytime-friendly experience to Strawberry Cough flower. You trade puff-by-puff control for 4–6 hours of smooth, even energy with zero throat irritation.",
+      dose: "Start with half a gummy. Wait a full 90 minutes before considering more — edibles take longer to kick in than you'd expect, and stacking doses is the #1 beginner mistake.",
+      url: "https://mood.com/product/morning-delta-9-thc-gummies",
+      gradient: "linear-gradient(135deg, #8B6914 0%, #A67D1A 100%)"
+    }
+  };
+
+  function getResult(a) {
+    // Beginners always get the careful vape recommendation
+    if (a.experience === "beginner") {
+      if (a.cough === "sensitive" && a.onset === "patient") return "edible";
+      return "vapeCareful";
+    }
+    // Sensitive throat + patient = edible
+    if (a.cough === "sensitive" && a.onset === "patient") return "edible";
+    // Wants control = vape
+    if (a.onset === "control") return "vape";
+    // Tough throat + not sensitive = flower option
+    if (a.cough === "tough" && a.experience === "regular") return "flower";
+    // Default to vape
+    return "vape";
+  }
+
+  var currentStep = -1;
+  var answers = {};
+  var quizContent = document.getElementById("quizContent");
+  var introScreen = document.getElementById("introScreen");
+  var questionScreen = document.getElementById("questionScreen");
+  var resultScreen = document.getElementById("resultScreen");
+  var progressTrack = document.getElementById("progressTrack");
+  var progressBar = document.getElementById("progressBar");
+
+  function sendHeight() {
+    var h = document.documentElement.scrollHeight;
+    window.parent.postMessage({ type: "quiz-resize", height: h }, "*");
+  }
+
+  document.getElementById("btnStart").addEventListener("click", function() {
+    currentStep = 0; answers = {};
+    transitionTo(showQuestion);
+  });
+
+  function transitionTo(cb) {
+    quizContent.classList.remove("fade-in");
+    quizContent.classList.add("fade-out");
+    setTimeout(function() {
+      cb();
+      quizContent.classList.remove("fade-out");
+      quizContent.classList.add("fade-in");
+      setTimeout(sendHeight, 100);
+    }, 300);
+  }
+
+  function showQuestion() {
+    var q = QUESTIONS[currentStep];
+    introScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+    questionScreen.classList.remove("hidden");
+    progressTrack.classList.add("active");
+    progressBar.style.width = ((currentStep + 1) / QUESTIONS.length * 100) + "%";
+    var html = '<div class="question-header"><span class="question-step">Question ' + (currentStep + 1) + ' of ' + QUESTIONS.length + '</span><span class="question-icon">' + q.icon + '</span></div><h2 class="question-text">' + q.question + '</h2><div class="options">';
+    for (var i = 0; i < q.options.length; i++) {
+      var o = q.options[i];
+      html += '<button class="option-btn" data-qid="' + q.id + '" data-value="' + o.value + '"><span class="option-emoji">' + o.icon + '</span><span>' + o.label + '</span></button>';
+    }
+    html += '</div>';
+    questionScreen.innerHTML = html;
+    questionScreen.querySelectorAll(".option-btn").forEach(function(btn) { btn.addEventListener("click", handleOptionClick); });
+  }
+
+  function handleOptionClick(e) {
+    var btn = e.currentTarget;
+    btn.classList.add("selected");
+    answers[btn.dataset.qid] = btn.dataset.value;
+    questionScreen.querySelectorAll(".option-btn").forEach(function(b) { b.style.pointerEvents = "none"; });
+    setTimeout(function() {
+      if (currentStep < QUESTIONS.length - 1) { currentStep++; transitionTo(showQuestion); }
+      else { transitionTo(function() { showResult(RESULTS[getResult(answers)]); }); }
+    }, 400);
+  }
+
+  function showResult(r) {
+    questionScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+    progressTrack.classList.remove("active");
+    var tagHtml = '';
+    for (var i = 0; i < r.tags.length; i++) { tagHtml += '<span class="detail-tag">' + r.tags[i] + '</span>'; }
+    resultScreen.innerHTML =
+      '<div class="result-header">' +
+        '<div class="result-badge">Your Recommendation</div>' +
+        '<h2 class="result-name">' + r.name + '</h2>' +
+        '<p class="result-format">' + r.format + '</p>' +
+        '<div class="detail-tags">' + tagHtml + '</div>' +
+      '</div>' +
+      '<div class="result-card" style="background:' + r.gradient + '">' +
+        '<p class="result-tagline">' + r.tagline + '</p>' +
+        '<p class="result-why">' + r.why + '</p>' +
+      '</div>' +
+      '<div class="dosing-tip">' +
+        '<div class="dosing-tip-header">💡 Dosing tip</div>' +
+        '<p>' + r.dose + '</p>' +
+      '</div>' +
+      '<div class="result-actions">' +
+        '<a href="' + r.url + '" target="_blank" rel="noopener noreferrer" class="btn-shop">Shop Now</a>' +
+        '<button class="btn-retake" id="btnRetake">Retake</button>' +
+      '</div>';
+    document.getElementById("btnRetake").addEventListener("click", function() {
+      currentStep = -1; answers = {};
+      transitionTo(function() {
+        questionScreen.classList.add("hidden"); resultScreen.classList.add("hidden");
+        introScreen.classList.remove("hidden"); progressTrack.classList.remove("active");
+      });
+    });
+  }
+
+  window.addEventListener("load", sendHeight);
+</script>
+</body>
+</html>
